@@ -28,82 +28,496 @@
 	<body>
 		<div class="container">
 		<h1>CS184/284A Fall 2026 Homework 4 Write-Up</h1>
-		<div style="text-align: center;">Names: </div>
+		<div style="text-align: center;">Names: Travis Le</div>
 
 		<br>
 
-		Link to webpage: (TODO) <a href="https://cs184.eecs.berkeley.edu/fa26">cs184.eecs.berkeley.edu/fa26</a>
+		Link to webpage: <a href="https://cal-cs184-student.github.io/hw4-tvlup-writeup/">cal-cs184-student.github.io/hw4-tvlup-writeup</a>
 
 		<br>
 
-		Link to GitHub repository: (TODO) <a href="https://cs184.eecs.berkeley.edu/fa26">cs184.eecs.berkeley.edu/fa26</a>
-
-		<figure>
-			<img src="assets/clothsim.png" alt="Cloth draped over sphere" style="width:70%"/>
-			<figcaption>You can add images with captions!</figcaption>
-		</figure>
+		Link to GitHub repository: <a href="https://github.com/cal-cs184-student/hw4-tvlup">github.com/cal-cs184-student/hw4-tvlup</a>
 
 		<!--
 		We've already added one heading per part, to make your write-up as navigable when grading. Please fit your write-up within these sections!
 		-->
 
 		<h2>Overview</h2>
-		Give a high-level overview of what you implemented in this homework. Think about what you've built as a whole. Share your thoughts on what interesting things you've learned from completing the homework.
+		
+		<p>
+			For this homework, I implemented a cloth simulation and learned how to create vertex and fragment shaders.
+			I definitely found the concepts behind how cloth simulation works more interesting than
+			actually implementing it since I found myself making more implementation and syntax errors
+			in this homework than the previous ones. I did really enjoy working with GLSL shaders however,
+			and found it interesting how you can essentially program the shader. I definitely learned a lot from this homework
+			given that cloth simulation was not covered in lecture (to my knowledge at least).
+		</p>
 
 		<h2>Part 1: Masses and springs</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 
-		<p>Here is an example 2x2 gridlike structure using an HTML table. Each <b>tr</b> is a row and each <b>td</b> is a column in that row. You might find this useful for framing and showing your result images in an organized fashion.</p>
 		<div style="display: flex; flex-direction: column; align-items: center;">
+			<b>Screenshots of scene/pinned2.json</b>
+			<br>
 			<table style="width: 100%; text-align: center; border-collapse: collapse;">
 			  <tr>
 				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
-				</td>
+				  <img src="assets/part1/part1-all.png" width="800px"/>
+				  <figcaption>All constraints</figcaption>
+				</td>	
+			  </tr>
+			  <tr>
 				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
+				  <img src="assets/part1/part1-only-shear.png" width="800px"/>
+				  <figcaption>Only shearing constraints</figcaption>
 				</td>
 			  </tr>
 			  <tr>
 				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
-				</td>
-				<td style="text-align: center;">
-				  <img src="assets/clothsim.png" width="400px"/>
-				  <figcaption>Caption goes here.</figcaption>
+				  <img src="assets/part1/part1-no-shear.png" width="800px"/>
+				  <figcaption>No shearing constraints</figcaption>
 				</td>
 			  </tr>
 			</table>
 		</div>
 
 		<h2>Part 2: Simulation via numerical integration</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part2/part2-cloth-shaded.png" width="800px"/>
+				  <figcaption>scene/pinned4.json in final resting state</figcaption>
+				</td>	
+			  </tr>
+			</table>
+		</div>
+
+		<hr>
+
+		<p>Below are the results of experimenting with different parameters on scene/pinned2.json.
+		</p>
+
+		<hr>
+
+		<h3>Spring Constant (ks)</h3>
+
+		<p>It appears that using a lower spring constant leads to cloth having more "motion" as it falls,
+			in that there is a rippling effect occurring along the cloth as it falls. With a higher spring constant,
+			the cloth appears to fall much more evenly.
+		</p>
+
+		<p>Notably, the cloth appears to hang a lot more in the final resting state using a lower spring constant compared
+			to a higher spring constant. This can be seen in the higher densities as a drooping
+			near the top of the cloth compared to the lower densities where the top of the cloth is closer to being flat.
+		</p>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			<tr>
+				<td style="text-align: center;">
+				<img src="assets/part2/part2-ks-low.png" width="400px"/>
+				<figcaption>ks = 1</figcaption>
+				</td>
+				<td style="text-align: center;">
+				<img src="assets/part2/part2-ks-high.png" width="400px"/>
+				<figcaption>ks = 100000</figcaption>
+				</td>	
+			</tr>
+			</table>
+		</div>
+
+		<hr>
+
+		<h3>Density</h3>
+
+		<p>
+			Comparing low vs. high density, it appears that a higher density causse the cloth to
+			collapse on itself slightly as its falling. Furthermore, it appears that
+			the higher densities result in a similar drooping near the top of the cloth that
+			is seen with a lower spring constant.
+		</p>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part2/part2-density-low-resting.png" width="400px"/>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part2/part2-density-high-resting.png" width="400px"/>
+				</td>	
+			  </tr>
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part2/part2-density-low.png" width="400px"/>
+				  <figcaption>density = 1</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part2/part2-density-high.png" width="400px"/>
+				  <figcaption>density = 100000</figcaption>
+				</td>	
+			  </tr>
+			</table>
+		</div>
+
+		<hr>
+
+		<h3>Damping</h3>
+
+		<p>
+			Comparing the low damping value to the high damping value, the lower one
+			has a lot more inertia, swinging backwards a lot after falling. The higher damping value
+			actually falls a lot slower than usual. Furthermore, it comes to rest
+			immediately instead of swinging once it reaches the resting position.
+		</p>
+
+		<p>The screenshots below showcase cloths with different damping values
+			at roughly the same timestamp.
+		</p>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part2/part2-damping-low.png" width="400px"/>
+				  <figcaption>damping = 0</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part2/part2-damping-high.png" width="400px"/>
+				  <figcaption>damping = 1</figcaption>
+				</td>	
+			  </tr>
+			</table>
+		</div>
 
 		<h2>Part 3: Handling collisions with other objects</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+
+		<h3>Implementation</h3>
+
+		<p>
+			To implement collision for spheres, we first obtain the vector between
+			the point mass's position and the sphere's origin. Using this vector, we can
+			check if the point is in the sphere by seeing if the vector's norm is less than the radius.
+			If so, we normalize the vector so we can use it as a direction vector. We can obtain
+			the tangent point by computing \(origin + direction \times radius\). Our correction vector is
+			simply the vector between the tangent point and the point mass's last position.
+			We update the point mass's position by adding the correction vector (scaled by \(1 - f\)) to the
+			last position.
+		</p>
+
+		<p>
+			For planes, we instead use dot products. First, we compute a dot product between the normal and the vector from
+			a point on the plane to the point mass's last position. We compute a second dot product that replaces the point mass's
+			last position with its current position. We can check if the point mass crossed over the plane by
+			checking if the product of both dot products is negative (that means that one is positive and one is negative, which means
+			the positions are on different sides of the plane). If this is the case, the tangent point is computed
+			by taking the point mass's position and subtracting it by the plane's normal scaled by it's associated dot product from earlier.
+			This is basically like moving the point mass's position directly to the plane. The correction vector is
+			then the tangent point subtracted by the point mass's last position, however we additionally add the normal scaled by SURFACE_OFFSET.
+			Updating the point mass's position then works the same as with the sphere.
+		</p>
+
+		<p>
+			We additionally added a loop in <code>Cloth::simulate</code> that iterates through every
+			point mass and collides it with every collision object so that the collision is actually simulated.
+		</p>
+
+		<hr>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part3/part3-sphere-500.png" width="300px"/>
+				  <figcaption>ks = 500</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part3/part3-sphere-5000.png" width="300px"/>
+				  <figcaption>ks = 5000</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part3/part3-sphere-50000.png" width="300px"/>
+				  <figcaption>ks = 50000</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+
+		<p>Observing how the cloth drapes over the sphere at different spring constants, we can
+			see that as the spring constant gets higher, the cloth appears to be more rigid in it how
+			it bends around the sphere. At <code>ks = 500</code>, the cloth wraps around the sphere
+			such that you can see the shape of the sphere clearly. At <code>ks = 50000</code>, this
+			detail is lost as the cloth appears to bend less.
+		</p>
+
+		<hr>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part3/part3-plane.png" width="800px"/>
+				  <figcaption>scene/plane.json where the cloth is resting on the plane</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
 
 		<h2>Part 4: Handling self-collisions</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+
+		<h3>Implementation</h3>
+
+		<p>
+			To start creating our hash map, we first design a hash function. We use the
+			given formulas in the specs for \(w\), \(h\), and \(t\). We can find what 3D box a given
+			position is in by floor dividing its 
+			\(x\), \(y\), and \(z\) coordinates by \(w\), \(h\), and \(t\) respectively.
+			We end up with three values describing a specific bounding box which we can hash and return.
+			I chose to hash them by multiplying each value by large primes and XORing them together.
+		</p>
+
+		<p>
+			Given our hash function implemented in <code>Cloth::hash_positions</code>,
+			we can create our spatial map by simply iterating through every point mass and
+			adding it into the bucket corresponding to whatever each point mass's position gets
+			hashed to.
+		</p>
+
+		<p>
+			Now that we have our spatial map which is built by <code>Cloth::build_spatial_map</code>,
+			we can implement <code>Cloth::self_collide</code> by taking the given point mass,
+			finding its entry in the spatial map, and checking the distance between the given point mass and
+			every other point mass in the bucket (by computing the norm of the direction vector, found by subtracting
+			the given point mass's position by the other point mass's position). If this distance
+			is less than <code>2 * thickness</code>, we normalize the direction vector and use a scaled version of it
+			as our correction vector (scaled by the difference in distance from <code>2 * thickness</code>).
+			We sum all these correction vectors and track the amount of corrections so that after checking all point masses,
+			we can find the average correction and add it to our given point mass's position, scaling down the average correction
+			by <code>1 / simulation_steps</code>.
+		</p>
+
+		<p>Lastly, to make this work in our simulation, we need to call <code>Cloth::build_spatial_map</code>
+			before iterating through every point mass and calling <code>Cloth::self_collide</code>.
+		</p>
+
+		<hr>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-early.png" width="300px"/>
+				  <figcaption>early collision</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-initial.png" width="300px"/>
+				  <figcaption>fully collided</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-rest.png" width="300px"/>
+				  <figcaption>restful</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+
+		<hr>
+
+		<h3>Density and Spring Constant (ks)</h3>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-density-low.png" width="300px"/>
+				  <figcaption>density = 1</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-default.png" width="300px"/>
+				  <figcaption>density = 15</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-density-high.png" width="300px"/>
+				  <figcaption>density = 30</figcaption>
+				</td>
+			  </tr>
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-ks-low.png" width="300px"/>
+				  <figcaption>ks = 500</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-default.png" width="300px"/>
+				  <figcaption>ks = 5000</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part4/part4-ks-high.png" width="300px"/>
+				  <figcaption>ks = 50000</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+
+		<p>Looking at the screenshots, there appears to be some kind of inverse effect when it comes
+			to density and spring constant. When density is high or spring constant is low, the cloth somehow
+			clips through the plane even with collisions. When density is low or spring constant is high,
+			the cloth seems to fold on itself in longer, smoother sheets like paper compared to the
+			default parameters, which look more crumpled.
+		</p>
 
 		<h2>Part 5: Shaders</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 
-		<h2>(Optional) Part 6: Extra Credit - Additional cloth simulation features!</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+		<h3>What is a Shader Program?</h3>
+
+		<p>
+			Shader programs can help accelerate the time it takes to achieve lighting because of how they
+			run on GPU. They work by linking a vertex shader, which generally modifies geometry and handles per-vertex values, and a
+			fragment shader, which determines the final color of a fragment based on interpolated per-vertex values that are handed over
+			by the vertex shader. 
+		</p>
+
+		<h3>Blinn-Phong</h3>
+
+		<p>
+			The Blinn-Phong shading model essentially treats shading as being a combination of three types: diffuse shading, which provides most of
+			the base color; specular shading, which provides highlights to the shading; and ambient shading, which adds low intensity shading all around
+			and acts as a way to fill in for light bouncing off of other objects.
+		</p>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bp-ambient.png" width="200px"/>
+				  <figcaption>ambient</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bp-diffuse.png" width="200px"/>
+				  <figcaption>diffuse</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bp-specular.png" width="200px"/>
+				  <figcaption>specular</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bp-all.png" width="200px"/>
+				  <figcaption>all</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+
+		<hr>
+
+		<h3>Texture</h3>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-tex.png" width="800px"/>
+				  <figcaption>texture shading</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+
+		<hr>
+
+		<h3>Bump and Displacement Mapping</h3>
+
+		<p><i>Note: Parameters for bump and displacement maps will be listed as 
+			(normal, height) for convenience.
+		</i></p>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<b>bump (4, 1) and displacement (100, 0.1) maps</b>
+			<br>
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bump-cloth.png" width="400px"/>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-displacement-cloth.png" width="400px"/>
+				</td>
+			  </tr>
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bump.png" width="400px"/>
+				  <figcaption>bump</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-displacement.png" width="400px"/>
+				  <figcaption>displacement</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
 		
-		<h2>Additional Notes (please remove)</h2>
-		<ul>
-			<li>You can also add code if you'd like as so: <code>code code code</code></li>
-			<li>If you'd like to add math equations, 
-				<ul>
-					<li>You can write inline equations like so: \( a^2 + b^2 = c^2 \)</li>
-					<li>You can write display equations like so: \[ a^2 + b^2 = c^2 \]</li>
-				</ul>
-			</li>
-		</ul>
+		<p>
+			Comparing between the bump and displacement maps, the bump map is definitely more
+			flat-looking compared to the displacement map. This is especially evident with how
+			the map looks at any silhouettes. The displacement map seems to do grooves a lot more in-depth as well
+			with the gaps between bricks being more pronounced. However, a big downside is definitely the quality
+			of the displacement looking a bit rough, with certain parts looking much rougher
+			than it might need.
+		</p>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<b>bump (4, 1) and displacement (100, 0.1) maps w/ coarseness adjusted</b>
+			<br>
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td width="100px">-o 16 -a 16</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bump-16.png" width="400px"/>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-displacement-16.png" width="400px"/>
+				</td>
+			  </tr>
+			  <tr>
+				<td width="100px">-o 128 -a 128</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-bump-128.png" width="400px"/>
+				  <figcaption>bump</figcaption>
+				</td>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-displacement-128.png" width="400px"/>
+				  <figcaption>displacement</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+
+		<p>Adjusting the sphere's coarseness, it appears the bump map remains unaffected at all.
+			However, the displacement has notable issues. At value 16, there appears to be
+			a jagged edge around the silhouette of the object, as if it only moved vertices along certain
+			rows. When the value is 128, the issue instead becomes weird sharp parts poking out from the shape.
+		</p>
+
+		<h3>Mirror</h3>
+
+		<div style="display: flex; flex-direction: column; align-items: center;">
+			<table style="width: 100%; text-align: center; border-collapse: collapse;">
+			  <tr>
+				<td style="text-align: center;">
+				  <img src="assets/part5/part5-mirror.png" width="800px"/>
+				  <figcaption>mirror shading</figcaption>
+				</td>
+			  </tr>
+			</table>
+		</div>
+
+		<h2>Acknowledgement of AI</h2>
+
+		<p>
+			I used AI for helping debug my code mainly. I did use it to generate the hashing scheme
+			for my <code>Cloth::hash_position</code> implementation.
+		</p>
+
 		</div>
 	</body>
 </html>
